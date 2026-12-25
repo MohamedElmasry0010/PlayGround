@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#080a0d" />
+  <title>DARKNESS PALACE — The Last Ember</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="world" aria-label="DARKNESS PALACE game world"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <div class="brand"><span class="sigil">✦</span><div><strong>DARKNESS <i>PALACE</i></strong><small>THE LAST EMBER · SURVIVAL PROTOTYPE</small></div></div>
+      <div class="day-chip"><span class="sun-icon">◐</span><span id="day-label">DAY 01 · DUSK</span></div>
+      <div class="top-actions"><button id="sound-btn" class="icon-btn" aria-label="Toggle sound">♫</button><button id="save-btn" class="icon-btn" aria-label="Save game">⌁</button><button id="help-btn" class="icon-btn" aria-label="Controls">?</button></div>
+    </header>
+
+    <section class="status-panel panel">
+      <div class="player-head"><div class="portrait">✧</div><div><strong>THE WAYFARER</strong><small>ASHEN WARDEN · LV <span id="level">1</span></small></div></div>
+      <div class="stat"><div class="stat-label"><span>VITALITY</span><b id="hp-text">100 / 100</b></div><div class="meter"><span id="hp-meter" class="health"></span></div></div>
+      <div class="stat"><div class="stat-label"><span>STAMINA</span><b id="stamina-text">100 / 100</b></div><div class="meter"><span id="stamina-meter" class="stamina"></span></div></div>
+      <div class="resource-row"><span>◈ <b id="wood-count">0</b></span><span>⬡ <b id="stone-count">0</b></span><span>✧ <b id="essence-count">0</b></span></div>
+    </section>
+
+    <section class="quest-panel panel"><div class="eyebrow">CURRENT THREAD <span class="quest-dot"></span></div><strong id="quest-title">A KEEP AGAINST THE NIGHT</strong><p id="quest-copy">Gather timber and stone. Raise a ward before dusk deepens.</p><div class="quest-progress"><span id="quest-progress"></span></div><small id="quest-count">Gather 5 timber · 0 / 5</small></section>
+
+    <div class="location"><span class="location-mark">⌖</span><div><small>THE VEILED MARCHES</small><strong id="location-name">CINDERWOOD · OUTER COURT</strong></div></div>
+    <div class="weather" id="weather-label">☁ &nbsp; MIST RISING</div>
+
+    <div class="interaction-hint" id="interaction-hint"><kbd>E</kbd><span id="hint-text">INTERACT</span></div>
+    <div class="toast" id="toast"></div>
+
+    <aside class="right-rail">
+      <button class="rail-button active" data-tab="pack"><span>▤</span><small>PACK</small></button>
+      <button class="rail-button" data-tab="build"><span>⌂</span><small>BUILD</small></button>
+      <button class="rail-button" data-tab="journal"><span>✧</span><small>JOURNAL</small></button>
+    </aside>
+    <section class="drawer panel" id="drawer">
+      <div class="drawer-head"><div><div class="eyebrow" id="drawer-kicker">FIELD KIT</div><h2 id="drawer-title">Your Pack</h2></div><button id="close-drawer" class="close-btn">×</button></div>
+      <div id="drawer-content"></div>
+    </section>
+
+    <footer class="bottom-ui">
+      <div class="controls-note"><kbd>W A S D</kbd> MOVE <span>·</span> <kbd>SPACE</kbd> STRIKE <span>·</span> <kbd>E</kbd> GATHER / USE</div>
+      <div class="quick-slots"><button class="quick-slot selected" id="weapon-slot"><span>⚔</span><small>EMBERBLADE</small></button><button class="quick-slot" id="flask-slot"><span>♧</span><small>TONIC · <b id="tonic-count">2</b></small></button></div>
+    </footer>
+
+    <div class="mobile-controls" aria-label="Touch controls"><div class="joystick" id="joystick"><div class="joy-knob" id="joy-knob"></div></div><button id="mobile-interact" class="touch-action">USE</button><button id="mobile-attack" class="touch-action attack">✦</button></div>
+
+    <div class="modal-backdrop" id="modal-backdrop"><div class="modal panel"><button class="close-btn modal-close" id="modal-close">×</button><div class="eyebrow">A FIELD GUIDE TO THE VEILED MARCHES</div><h1 id="modal-title">The dark is listening.</h1><p id="modal-copy">Move with <b>W A S D</b> or the touch pad. Strike with <b>Space</b> or the ash sigil. Press <b>E</b> near a resource, survivor, or the palace to interact. Build from the right-hand menu. Your journey saves on this device.</p><button class="primary-btn" id="modal-ok">UNDERSTOOD</button></div></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
