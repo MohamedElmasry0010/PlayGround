@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Dimensional — 3D Estimation Card Game</title>
+  <style>
+    :root { --ink:#172234; --paper:#f5f2e9; --orange:#ff6b35; --mint:#78d3c1; --line:#d8d4c8; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; color:var(--ink); background:#e9e6dc; overflow:hidden; }
+    button, input { font:inherit; }
+    .app { height:100vh; display:grid; grid-template-rows:72px 1fr 128px; }
+    header { display:flex; align-items:center; justify-content:space-between; padding:0 28px; background:var(--paper); border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-mark { width:38px; height:38px; border:2px solid var(--ink); border-radius:50%; display:grid; place-items:center; font-weight:900; letter-spacing:-2px; }
+    .brand h1 { font-family:Georgia, serif; font-size:23px; margin:0; }
+    .round { text-align:center; font-size:12px; text-transform:uppercase; letter-spacing:.16em; font-weight:800; }
+    .round strong { display:block; font-size:20px; letter-spacing:0; margin-top:2px; }
+    .header-actions { display:flex; gap:8px; }
+    .icon-btn { width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:white;cursor:pointer; display:grid;place-items:center; }
+    .table { position:relative; display:grid; grid-template-columns:1fr 280px; min-height:0; background:radial-gradient(circle at 50% 38%, #fdfcf7 0, #f3f0e6 58%, #ebe7da 100%); }
+    .game-area { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; padding:18px 28px 12px; }
+    .prompt { position:absolute; top:20px; left:28px; }
+    .eyebrow { font-size:11px; font-weight:900; letter-spacing:.16em; text-transform:uppercase; color:#777d80; }
+    .prompt h2 { margin:5px 0 0; font-family:Georgia, serif; font-size:26px; }
+    .shape-stage { width:min(56vh, 540px); height:min(54vh, 480px); display:grid; place-items:center; perspective:900px; }
+    .shape { position:relative; width:270px; height:270px; transform-style:preserve-3d; transform:rotateX(-18deg) rotateY(-32deg); transition:transform .35s; filter:drop-shadow(0 26px 18px rgba(31,41,55,.16)); }
+    .cube-face { position:absolute; width:270px;height:270px;border:2px solid rgba(23,34,52,.12); }
+    .cube-face.front { background:linear-gradient(135deg,#ff8357,#ff5b2e); transform:translateZ(135px); }
+    .cube-face.back { background:#de4d27; transform:rotateY(180deg) translateZ(135px); }
+    .cube-face.right { background:#bd3f23; transform:rotateY(90deg) translateZ(135px); }
+    .cube-face.left { background:#ee7047; transform:rotateY(-90deg) translateZ(135px); }
+    .cube-face.top { background:#ffc09e; transform:rotateX(90deg) translateZ(135px); }
+    .cube-face.bottom { background:#bd3f23; transform:rotateX(-90deg) translateZ(135px); }
+    .cylinder { width:230px;height:300px;border-radius:46% 46% 18% 18%; background:linear-gradient(90deg,#b8deda 0,#78bfb4 38%,#d8efea 62%,#69a99e 100%); border:2px solid rgba(23,34,52,.12); box-shadow:inset 16px 0 20px rgba(255,255,255,.35); }
+    .cylinder:before { content:""; position:absolute; width:226px;height:74px; border-radius:50%; background:#a6ddd3; transform:translateY(-44px); border:2px solid rgba(23,34,52,.12); }
+    .pyramid { width:0;height:0;border-left:145px solid transparent;border-right:145px solid transparent;border-bottom:290px solid #4b72ae; filter:drop-shadow(18px 18px 12px rgba(31,41,55,.12)); transform:rotateY(-12deg); }
+    .sphere { width:260px;height:260px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff 0,#f2b4c8 8%,#df7fa1 28%,#b65178 72%,#743852 100%); box-shadow:18px 28px 22px rgba(31,41,55,.15); }
+    .control-hint { position:absolute; bottom:10px; color:#777d80; font-size:12px; }
+    .side { border-left:1px solid var(--line); background:rgba(250,249,244,.75); padding:22px 20px; display:flex; flex-direction:column; }
+    .score-label { display:flex; justify-content:space-between; align-items:center; }
+    .score-label strong { font-family:Georgia,serif;font-size:24px; }
+    .progress { display:flex;gap:6px;margin:10px 0 24px; }
+    .dot { flex:1;height:5px;border-radius:9px;background:#d9d6cb; } .dot.done{background:var(--orange)}
+    .players { display:flex; flex-direction:column; gap:8px; }
+    .player { border:1px solid var(--line); border-radius:12px; padding:10px 10px; display:grid; grid-template-columns:36px 1fr auto; align-items:center; gap:9px; background:white; }
+    .avatar { width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#dfe9df;font-weight:900;font-size:12px; }
+    .player.you { border:2px solid var(--ink); }
+    .player-name { font-size:13px;font-weight:800; }.player-sub { font-size:11px;color:#85898a;margin-top:2px; }
+    .guess-score { font-family:Georgia,serif;font-size:16px; }
+    .round-card { margin-top:auto; background:#172234;color:white;border-radius:14px;padding:14px; }
+    .round-card span { color:#bdc5c9;font-size:11px;text-transform:uppercase;letter-spacing:.12em; }.round-card strong { display:block;font-size:19px;margin-top:5px; }
+    .hand { display:flex; align-items:center; gap:14px; padding:12px 28px; background:var(--paper); border-top:1px solid var(--line); }
+    .hand-title { width:180px; }.hand-title strong{display:block}.hand-title span{font-size:12px;color:#85898a}
+    .cards { height:104px; display:flex; align-items:flex-end; gap:8px; }
+    .card { width:78px;height:96px;border:1px solid #d2cec0;border-radius:9px;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 9px rgba(31,41,55,.08);transition:.18s; }
+    .card:hover { transform:translateY(-8px); box-shadow:0 10px 14px rgba(31,41,55,.12); }
+    .card.selected { border:3px solid var(--orange); transform:translateY(-12px); }
+    .card small { font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#92958f }.card strong{font-family:Georgia,serif;font-size:26px;margin:5px 0 2px}.card i{font-size:18px;color:#7b817f;font-style:normal}
+    .submit { margin-left:auto;width:160px;height:54px;border:0;border-radius:28px;background:var(--orange);color:white;font-weight:900;cursor:pointer;box-shadow:0 8px 18px rgba(255,107,53,.25); }.submit:disabled{opacity:.45;cursor:not-allowed}
+    .toast { position:absolute;left:50%;top:22px;transform:translate(-50%, -100px);background:var(--ink);color:white;padding:12px 18px;border-radius:999px;font-size:13px;font-weight:800;transition:.35s;z-index:5}.toast.show{transform:translate(-50%,0)}
+    .modal { position:fixed;inset:0;background:rgba(23,34,52,.5);display:none;place-items:center;z-index:20}.modal.show{display:grid}.dialog{width:min(420px,calc(100vw - 32px));background:var(--paper);border-radius:18px;padding:26px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2)}.dialog h3{font-family:Georgia,serif;font-size:30px;margin:8px}.dialog p{color:#70777a}.dialog button{height:48px;border:0;border-radius:24px;background:var(--orange);color:white;padding:0 24px;font-weight:900;cursor:pointer}
+    @media(max-width:760px){ body{overflow:auto}.app{height:100dvh;grid-template-rows:60px 1fr 112px}.table{grid-template-columns:1fr}.side{position:absolute;right:10px;top:10px;width:170px;border:0;padding:10px;background:transparent}.players,.round-card{display:none}.score-label{justify-content:flex-end}.progress{width:150px}.prompt{top:14px;left:16px}.prompt h2{font-size:19px}.shape-stage{height:46vh}.shape{transform:scale(.72) rotateX(-18deg) rotateY(-32deg)}.hand{padding:8px 10px;gap:6px}.hand-title{display:none}.cards{gap:5px;height:96px;overflow-x:auto}.card{min-width:66px;height:88px}.submit{width:74px;height:48px;font-size:12px}.header-actions{display:none}header{padding:0 14px}.brand h1{font-size:19px}.brand-mark{width:34px;height:34px}.control-hint{display:none}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="brand-mark">D</div><h1>Dimensional</h1></div>
+    <div class="round">Round <strong id="roundNum">1 / 5</strong></div>
+    <div class="header-actions"><button class="icon-btn" id="mute" title="Toggle sound">♪</button><button class="icon-btn" id="restart" title="Restart">↻</button></div>
+  </header>
+  <main class="table">
+    <section class="game-area">
+      <div class="toast" id="toast">Estimate complete</div>
+      <div class="prompt"><div class="eyebrow">Estimate the height</div><h2 id="promptText">How tall is the block?</h2></div>
+      <div class="shape-stage" id="stage"><div class="shape" id="shape"><div class="cube-face front"></div><div class="cube-face back"></div><div class="cube-face right"></div><div class="cube-face left"></div><div class="cube-face top"></div><div class="cube-face bottom"></div></div></div>
+      <div class="control-hint">Drag to rotate · scroll to zoom</div>
+    </section>
+    <aside class="side">
+      <div class="score-label"><span class="eyebrow">Your score</span><strong id="score">0</strong></div>
+      <div class="progress" id="progress"></div>
+      <div class="players">
+        <div class="player you"><div class="avatar">YOU</div><div><div class="player-name">You</div><div class="player-sub">Making a guess</div></div><div class="guess-score" id="youGuess">—</div></div>
+        <div class="player"><div class="avatar">MI</div><div><div class="player-name">Milo</div><div class="player-sub" id="miloSub">Thinking…</div></div><div class="guess-score" id="miloGuess">—</div></div>
+        <div class="player"><div class="avatar">ZA</div><div><div class="player-name">Zara</div><div class="player-sub" id="zaraSub">Thinking…</div></div><div class="guess-score" id="zaraGuess">—</div></div>
+      </div>
+      <div class="round-card"><span>Category</span><strong id="category">Units · Height</strong></div>
+    </aside>
+  </main>
+  <footer class="hand">
+    <div class="hand-title"><strong>Your cards</strong><span>Choose your estimate</span></div>
+    <div class="cards" id="cards"></div>
+    <button class="submit" id="submit" disabled>Lock guess</button>
+  </footer>
+</div>
+<div class="modal" id="modal"><div class="dialog"><div class="eyebrow">Round complete</div><h3 id="resultTitle">You’re close!</h3><p id="resultText"></p><button id="next">Next object</button></div></div>
+<script>
+const rounds=[
+ {type:'cube',unit:'cm',prompt:'How tall is the block?',cat:'Units · Height',answer:42, cards:[25,30,38,42,50,60], name:'Block'},
+ {type:'cylinder',unit:'cm',prompt:'How tall is the cylinder?',cat:'Units · Height',answer:28,cards:[18,22,28,35,40,48],name:'Cylinder'},
+ {type:'pyramid',unit:'m',prompt:'How wide is the pyramid?',cat:'Units · Width',answer:7,cards:[4,5,7,9,12,15],name:'Pyramid'},
+ {type:'sphere',unit:'cm',prompt:'How wide is the sphere?',cat:'Units · Width',answer:36,cards:[20,28,32,36,45,50],name:'Sphere'},
+ {type:'cube',unit:'m',prompt:'How tall is the block?',cat:'Units · Height',answer:11,cards:[6,8,11,14,17,20],name:'Block'}
+];
+let round=0, score=0, selected=null, dragging=false, rx=-18, ry=-32, muted=false;
+const cardsEl=document.getElementById('cards'), submit=document.getElementById('submit'), stage=document.getElementById('stage'), shape=document.getElementById('shape');
+function render(){
+ const r=rounds[round]; document.getElementById('roundNum').textContent=`${round+1} / ${rounds.length}`; document.getElementById('promptText').textContent=r.prompt; document.getElementById('category').textContent=r.cat;
+ document.getElementById('youGuess').textContent='—';document.getElementById('miloGuess').textContent='—';document.getElementById('zaraGuess').textContent='—';document.getElementById('miloSub').textContent='Thinking…';document.getElementById('zaraSub').textContent='Thinking…'; selected=null;submit.disabled=true;
+ if(r.type==='cube'){shape.className='shape';shape.style.width='270px';shape.style.height='270px';shape.innerHTML='<div class="cube-face front"></div><div class="cube-face back"></div><div class="cube-face right"></div><div class="cube-face left"></div><div class="cube-face top"></div><div class="cube-face bottom"></div>';}
+ else {shape.className='';shape.style.width='';shape.style.height='';shape.innerHTML=`<div class="${r.type}" id="shapeObj"></div>`;} shape.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;
+ cardsEl.innerHTML=r.cards.map(v=>`<button class="card" data-v="${v}"><small>About</small><strong>${v}</strong><i>${r.unit}</i></button>`).join('');
+ cardsEl.querySelectorAll('.card').forEach(c=>c.onclick=()=>{cardsEl.querySelectorAll('.card').forEach(x=>x.classList.remove('selected'));c.classList.add('selected');selected=Number(c.dataset.v);document.getElementById('youGuess').textContent=selected+r.unit;submit.disabled=false;});
+ document.getElementById('progress').innerHTML=rounds.map((_,i)=>`<span class="dot ${i<round?'done':''}"></span>`).join('');
+}
+submit.onclick=()=>{if(selected==null)return;const r=rounds[round], a=r.answer; const diff=Math.abs(selected-a), points=Math.max(0,100-Math.round(diff/a*100));score+=points;
+ const mg=Math.max(1,Math.round(a*(.85+Math.random()*0.28))),zg=Math.max(1,Math.round(a*(.78+Math.random()*0.32)));document.getElementById('miloGuess').textContent=mg+r.unit;document.getElementById('zaraGuess').textContent=zg+r.unit;document.getElementById('miloSub').textContent='Guess locked';document.getElementById('zaraSub').textContent='Guess locked';document.getElementById('score').textContent=score;
+ document.getElementById('toast').textContent=points>=75?'Great estimate!':points>=45?'Good try!':'A little off';document.getElementById('toast').classList.add('show');setTimeout(()=>document.getElementById('toast').classList.remove('show'),1400);
+ setTimeout(()=>{const modal=document.getElementById('modal');document.getElementById('resultTitle').textContent=points>=75?'You’re close!':points>=45?'Not bad!':'Keep guessing';document.getElementById('resultText').innerHTML=`The <b>${r.name.toLowerCase()}</b> was <b>${a} ${r.unit}</b>. You earned <b>${points} points</b>.`;document.getElementById('next').textContent=round===rounds.length-1?'See final score':'Next object';modal.classList.add('show');},700);
+};
+document.getElementById('next').onclick=()=>{document.getElementById('modal').classList.remove('show');if(round<rounds.length-1){round++;render();}else{document.getElementById('resultTitle').textContent='Game complete';document.getElementById('resultText').innerHTML=`Final score: <b>${score} points</b>`;document.getElementById('next').textContent='Play again';document.getElementById('next').onclick=()=>location.reload();document.getElementById('modal').classList.add('show');}};
+document.getElementById('restart').onclick=()=>location.reload();document.getElementById('mute').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'×':'♪';};
+stage.addEventListener('pointerdown',e=>{dragging=true;stage.setPointerCapture(e.pointerId);});stage.addEventListener('pointermove',e=>{if(!dragging)return;ry+=e.movementX*.45;rx-=e.movementY*.45;shape.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;});stage.addEventListener('pointerup',()=>dragging=false);stage.addEventListener('wheel',e=>{e.prevent.preventDefault?.();const s=e.deltaY>0?.9:1.1;shape.style.scale=(Number(shape.style.scale)||1)*s;},{passive:false});
+render();
+</script>
+</body>
+</html>
